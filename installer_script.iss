@@ -26,7 +26,8 @@ OutputDir=Output
 OutputBaseFilename=GameDetect_Setup
 Compression=lzma
 SolidCompression=yes
-WizardStyle=modern
+WizardStyle=modern dynamic
+WizardSizePercent=110
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
