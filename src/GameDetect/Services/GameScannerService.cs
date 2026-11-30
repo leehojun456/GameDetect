@@ -1,5 +1,6 @@
 using GameDetect.Configuration;
 using GameDetect.Mqtt;
+using GameDetect.Native;
 using GameDetect.State;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -60,6 +61,7 @@ public class GameScannerService : BackgroundService
             _logger.LogError(ex, "Failed to connect to MQTT broker on startup.");
         }
 
+        bool? lastFocus = null;
         var customGames = _customGamesLoader.Load(_settings.CustomGamesPath);
         var ignoredGames = LoadIgnoredGames();
 
@@ -92,6 +94,25 @@ public class GameScannerService : BackgroundService
                 if (detected != null && ignoredGames.Contains(detected.Name))
                 {
                     detected = null;
+                }
+
+                // Match only the process owning the foreground window.
+                var foreground = NativeMethods.GetForegroundWindow();
+                uint foregroundPid = 0;
+                if (foreground != IntPtr.Zero)
+                    NativeMethods.GetWindowThreadProcessId(foreground, out foregroundPid);
+
+                var foregroundCandidates = candidates.Where(candidate =>
+                    foreground != IntPtr.Zero &&
+                    (candidate.WindowHandle == foreground ||
+                     (foregroundPid != 0 && candidate.ProcessId == foregroundPid))).ToList();
+                var focusedGame = _gameMatcher.Match(foregroundCandidates,
+                    _launcherScanner.GameDatabase, customGames, isFullscreen);
+                var focused = focusedGame != null && !ignoredGames.Contains(focusedGame.Name);
+                if (lastFocus != focused)
+                {
+                    await _mqttPublisher.PublishGameFocusAsync(focused);
+                    lastFocus = focused;
                 }
 
                 var (state, changed) = _stateManager.UpdateState(detected);

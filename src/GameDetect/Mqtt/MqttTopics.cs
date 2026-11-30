@@ -2,6 +2,10 @@ namespace GameDetect.Mqtt;
 
 public static class MqttTopics
 {
+    public static string GameFocusState(string deviceId) => $"gamedetect/{deviceId}/game_focus/state";
+    public static string GameFocusDiscovery(string prefix, string deviceId) =>
+        $"{prefix}/binary_sensor/gamedetect_{deviceId}/game_focus/config";
+
     public static string GameModeState(string deviceId) => $"gamedetect/{deviceId}/game_mode/state";
     public static string ActiveGameState(string deviceId) => $"gamedetect/{deviceId}/active_game/state";
     public static string ActiveGameAttributes(string deviceId) => $"gamedetect/{deviceId}/active_game/attributes";

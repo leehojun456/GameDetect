@@ -15,6 +15,7 @@ public class MqttPublisher : IMqttPublisher
     private ServiceSettings _serviceSettings;
     private readonly ILogger<MqttPublisher> _logger;
     private IManagedMqttClient? _client;
+    private volatile bool _gameFocused;
     private readonly string _deviceId;
     private DiscoveryPayloadBuilder _discoveryBuilder;
 
@@ -56,6 +57,7 @@ public class MqttPublisher : IMqttPublisher
         {
             _logger.LogInformation("Connected to MQTT Broker.");
             await PublishDiscoveryAsync();
+            await PublishGameFocusAsync(_gameFocused);
             await PublishAvailabilityAsync("online");
         };
 
@@ -127,7 +129,24 @@ public class MqttPublisher : IMqttPublisher
             .WithRetainFlag(true)
             .Build());
             
+        await _client.EnqueueAsync(new MqttApplicationMessageBuilder()
+            .WithTopic(MqttTopics.GameFocusDiscovery(_mqttSettings.DiscoveryPrefix, _deviceId))
+            .WithPayload(_discoveryBuilder.BuildGameFocusPayload())
+            .WithRetainFlag(true)
+            .Build());
+
         _logger.LogInformation("Published MQTT Discovery payloads.");
+    }
+
+    public async Task PublishGameFocusAsync(bool isFocused)
+    {
+        _gameFocused = isFocused;
+        if (_client == null) return;
+        await _client.EnqueueAsync(new MqttApplicationMessageBuilder()
+            .WithTopic(MqttTopics.GameFocusState(_deviceId))
+            .WithPayload(isFocused ? "ON" : "OFF")
+            .WithRetainFlag(true)
+            .Build());
     }
 
     public async Task PublishGameModeAsync(bool isGaming)

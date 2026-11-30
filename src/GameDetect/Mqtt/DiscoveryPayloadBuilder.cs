@@ -43,6 +43,21 @@ public class DiscoveryPayloadBuilder
         return JsonSerializer.Serialize(payload, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
     }
 
+    public string BuildGameFocusPayload()
+    {
+        return JsonSerializer.Serialize(new
+        {
+            name = "Game Focus",
+            unique_id = $"GameDetect_{_deviceId}_game_focus",
+            state_topic = MqttTopics.GameFocusState(_deviceId),
+            availability_topic = MqttTopics.Availability(_deviceId),
+            payload_on = "ON",
+            payload_off = "OFF",
+            icon = "mdi:gamepad-variant",
+            device = BuildDeviceBlock()
+        });
+    }
+
     public string BuildActiveGamePayload()
     {
         var payload = new

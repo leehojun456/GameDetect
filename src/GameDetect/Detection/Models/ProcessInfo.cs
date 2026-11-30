@@ -5,6 +5,7 @@ public record ProcessInfo(
     string? FilePath,
     string? WindowTitle,
     DateTime StartTime,
-    IntPtr WindowHandle
+    IntPtr WindowHandle,
+    int ProcessId = 0
 );
 

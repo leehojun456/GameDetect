@@ -38,7 +38,8 @@ public class ProcessMonitor : IProcessMonitor
                     proc.MainModule?.FileName,
                     proc.MainWindowTitle,
                     proc.StartTime,
-                    proc.MainWindowHandle
+                    proc.MainWindowHandle,
+                    proc.Id
                 );
                 candidates.Add(info);
             }
@@ -55,7 +56,8 @@ public class ProcessMonitor : IProcessMonitor
                             null, // FilePath inaccessible
                             proc.MainWindowTitle,
                             proc.StartTime,
-                            proc.MainWindowHandle
+                            proc.MainWindowHandle,
+                            proc.Id
                         );
                         candidates.Add(info);
                     }
